@@ -1,45 +1,34 @@
-import { DAY_COLORS, DAY_TEXT_COLOR } from '../ui/tokens'
+import { useState } from 'react'
+import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
+import { MonthScreen } from '../screens/MonthScreen'
+import { TodayScreen } from '../screens/TodayScreen'
 
-/**
- * Временная витрина токенов (T1.1): палитра, типографика, карточка.
- * Заменяется настоящими экранами на шаге T1.2.
- */
+/** Каркас приложения: шапка-контент и нижние вкладки. */
 export function App() {
+  const [screen, setScreen] = useState<Screen>(DEFAULT_SCREEN)
+
   return (
-    <main className="screen">
-      <header className="app-header">
-        <h1 className="app-title">Beauty Calendar</h1>
-        <p className="app-subtitle">Календарь ухода</p>
-      </header>
+    <div className="app">
+      <main className="app-main">
+        {screen === 'today' ? <TodayScreen /> : <MonthScreen />}
+      </main>
 
-      <section className="section">
-        <h2 className="section-title">Палитра дней</h2>
-        <ul className="palette">
-          {DAY_COLORS.map((color) => (
-            <li
-              key={color.id}
-              className="swatch"
-              style={{ background: color.hex, color: DAY_TEXT_COLOR }}
-            >
-              <span className="swatch-name">{color.name}</span>
-              <span className="swatch-hex">{color.hex}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="section">
-        <h2 className="section-title">Карточка записи</h2>
-        <article className="card">
-          <p className="card-title">Маникюр</p>
-          <p className="card-text">14:30 · записана к Оле</p>
-        </article>
-      </section>
-
-      <p className="note">
-        Это временная витрина: цвета, скругления, тени и текст. Экраны «Сегодня»
-        и «Месяц» появятся на следующем шаге.
-      </p>
-    </main>
+      <nav className="tabbar" aria-label="Экраны">
+        {SCREENS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="tab"
+            aria-current={screen === item.id ? 'page' : undefined}
+            onClick={() => setScreen(item.id)}
+          >
+            <span className="tab-icon" aria-hidden="true">
+              {item.id === 'today' ? '🌸' : '🗓️'}
+            </span>
+            <span className="tab-label">{item.label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
   )
 }

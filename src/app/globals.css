@@ -80,6 +80,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app-main {
+  flex: 1;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
 .screen {
   display: flex;
   flex-direction: column;
@@ -88,6 +99,51 @@ body {
   max-width: 560px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-5);
+}
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4)
+    calc(var(--space-2) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-current='page'] {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.tab-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tab-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
 }
 
 .app-header {
@@ -124,37 +180,6 @@ body {
   color: var(--text-muted);
 }
 
-.palette {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.swatch {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-height: var(--tap);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
-}
-
-.swatch-name {
-  font-size: var(--font-sm);
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.swatch-hex {
-  font-size: var(--font-xs);
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -174,12 +199,5 @@ body {
 .card-text {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--text-muted);
-}
-
-.note {
-  margin: 0;
-  font-size: var(--font-xs);
-  line-height: 1.5;
   color: var(--text-muted);
 }
