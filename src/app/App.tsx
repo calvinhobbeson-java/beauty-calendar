@@ -1,11 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { createStore, type Entry } from '../storage/store'
-import { addEntry, updateEntry, type EntryDraft } from '../storage/state'
+import {
+  addEntry,
+  removeEntry,
+  restoreEntry,
+  updateEntry,
+  type EntryDraft,
+} from '../storage/state'
 import { todayISO } from '../lib/date'
 import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
 import { EntryForm } from '../screens/EntryForm'
 import { MonthScreen } from '../screens/MonthScreen'
 import { TodayScreen } from '../screens/TodayScreen'
+import { UndoToast } from '../ui/UndoToast'
 
 interface FormState {
   date: string
@@ -18,17 +25,36 @@ export function App() {
   const store = useMemo(() => createStore(window.localStorage), [])
   const [state, setState] = useState(() => store.load().state)
   const [form, setForm] = useState<FormState | null>(null)
+  const [deleted, setDeleted] = useState<Entry | null>(null)
   const today = todayISO()
+
+  function persist(next: typeof state) {
+    setState(next)
+    store.save(next)
+  }
 
   function handleSave(draft: EntryDraft) {
     const next = form?.entry
       ? updateEntry(state, form.entry.id, draft)
       : addEntry(state, draft)
 
-    setState(next)
-    store.save(next)
+    persist(next)
     setForm(null)
   }
+
+  function handleDelete(entry: Entry) {
+    persist(removeEntry(state, entry.id))
+    setForm(null)
+    setDeleted(entry)
+  }
+
+  function handleUndo() {
+    if (!deleted) return
+    persist(restoreEntry(state, deleted))
+    setDeleted(null)
+  }
+
+  const dismissUndo = useCallback(() => setDeleted(null), [])
 
   return (
     <div className="app">
@@ -68,6 +94,15 @@ export function App() {
           entry={form.entry}
           onSave={handleSave}
           onCancel={() => setForm(null)}
+          onDelete={handleDelete}
+        />
+      ) : null}
+
+      {deleted ? (
+        <UndoToast
+          message={`Удалено: ${deleted.title}`}
+          onUndo={handleUndo}
+          onDismiss={dismissUndo}
         />
       ) : null}
     </div>

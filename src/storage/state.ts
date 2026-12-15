@@ -61,8 +61,7 @@ export function addEntry(
 /**
  * Обновляет запись по идентификатору.
  * Неизвестный идентификатор — состояние возвращается без изменений.
- */
-export function updateEntry(
+ */export function updateEntry(
   state: CalendarState,
   id: string,
   draft: EntryDraft,
@@ -95,4 +94,19 @@ export function updateEntry(
     ...state,
     entries: state.entries.map((entry) => (entry.id === id ? updated : entry)),
   }
+}
+
+/** Удаляет запись. Неизвестный идентификатор — состояние без изменений. */
+export function removeEntry(state: CalendarState, id: string): CalendarState {
+  if (!state.entries.some((entry) => entry.id === id)) return state
+  return {
+    ...state,
+    entries: state.entries.filter((entry) => entry.id !== id),
+  }
+}
+
+/** Возвращает удалённую запись в конец списка; дубликат не создаётся. */
+export function restoreEntry(state: CalendarState, entry: Entry): CalendarState {
+  if (state.entries.some((current) => current.id === entry.id)) return state
+  return { ...state, entries: [...state.entries, entry] }
 }

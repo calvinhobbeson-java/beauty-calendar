@@ -10,13 +10,22 @@ interface EntryFormProps {
   entry?: Entry
   onSave: (draft: EntryDraft) => void
   onCancel: () => void
+  /** Если передан, в режиме правки появляется удаление с подтверждением. */
+  onDelete?: (entry: Entry) => void
 }
 
 /** Форма создания и редактирования записи (SPEC 3.2, 3.3). */
-export function EntryForm({ date, entry, onSave, onCancel }: EntryFormProps) {
+export function EntryForm({
+  date,
+  entry,
+  onSave,
+  onCancel,
+  onDelete,
+}: EntryFormProps) {
   const [title, setTitle] = useState(entry?.title ?? '')
   const [time, setTime] = useState(entry?.time ?? '')
   const [note, setNote] = useState(entry?.note ?? '')
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const titleId = useId()
   const timeId = useId()
@@ -99,14 +108,48 @@ export function EntryForm({ date, entry, onSave, onCancel }: EntryFormProps) {
             />
           </div>
 
-          <div className="form-actions">
-            <button type="button" className="button button--ghost" onClick={onCancel}>
-              Отмена
-            </button>
-            <button type="submit" className="button" disabled={!canSave}>
-              Сохранить
-            </button>
-          </div>
+          {confirmingDelete && entry ? (
+            <div className="confirm">
+              <p className="confirm-text">Удалить «{entry.title}»?</p>
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="button button--ghost"
+                  onClick={() => setConfirmingDelete(false)}
+                >
+                  Оставить
+                </button>
+                <button
+                  type="button"
+                  className="button button--danger"
+                  onClick={() => onDelete?.(entry)}
+                >
+                  Удалить
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="form-actions">
+                <button type="button" className="button button--ghost" onClick={onCancel}>
+                  Отмена
+                </button>
+                <button type="submit" className="button" disabled={!canSave}>
+                  Сохранить
+                </button>
+              </div>
+
+              {entry && onDelete ? (
+                <button
+                  type="button"
+                  className="button button--danger button--wide"
+                  onClick={() => setConfirmingDelete(true)}
+                >
+                  Удалить процедуру
+                </button>
+              ) : null}
+            </>
+          )}
         </form>
       </div>
     </div>
