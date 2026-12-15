@@ -19,6 +19,7 @@ npm test             # Vitest, один прогон
 npm run lint         # ESLint
 npm run build        # сборка в dist/ (base = /beauty-calendar/)
 npm run preview      # проверка собранной версии локально
+node scripts/generate-icons.mjs  # пересобрать иконки в public/icons/
 ```
 
 Показ на телефоне: запустить `npm run dev:host`, открыть на телефоне адрес `Network` из вывода
