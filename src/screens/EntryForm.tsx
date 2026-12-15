@@ -1,0 +1,114 @@
+import { useId, useState, type FormEvent } from 'react'
+import type { Entry } from '../storage/store'
+import type { EntryDraft } from '../storage/state'
+import { formatDayTitle } from '../lib/date'
+
+interface EntryFormProps {
+  /** Дата дня, к которому относится запись. */
+  date: string
+  /** Если передана — форма работает в режиме правки. */
+  entry?: Entry
+  onSave: (draft: EntryDraft) => void
+  onCancel: () => void
+}
+
+/** Форма создания и редактирования записи (SPEC 3.2, 3.3). */
+export function EntryForm({ date, entry, onSave, onCancel }: EntryFormProps) {
+  const [title, setTitle] = useState(entry?.title ?? '')
+  const [time, setTime] = useState(entry?.time ?? '')
+  const [note, setNote] = useState(entry?.note ?? '')
+
+  const titleId = useId()
+  const timeId = useId()
+  const noteId = useId()
+  const hintId = useId()
+
+  const canSave = title.trim().length > 0
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!canSave) return
+
+    const draft: EntryDraft = { date, title: title.trim() }
+    if (time) draft.time = time
+    if (note.trim()) draft.note = note.trim()
+    onSave(draft)
+  }
+
+  return (
+    <div className="sheet-backdrop">
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <form className="entry-form" onSubmit={handleSubmit}>
+          <header className="app-header">
+            <h2 className="sheet-title" id={titleId}>
+              {entry ? 'Изменить процедуру' : 'Новая процедура'}
+            </h2>
+            <p className="app-subtitle">{formatDayTitle(date)}</p>
+          </header>
+
+          <div className="field">
+            <label className="field-label" htmlFor={`${titleId}-title`}>
+              Название
+            </label>
+            <input
+              id={`${titleId}-title`}
+              className="input"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Маникюр"
+              autoComplete="off"
+              enterKeyHint="next"
+              aria-describedby={canSave ? undefined : hintId}
+            />
+            {canSave ? null : (
+              <p className="field-hint" id={hintId}>
+                Введите название — без него сохранить нельзя.
+              </p>
+            )}
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor={`${timeId}-time`}>
+              Время
+            </label>
+            <input
+              id={`${timeId}-time`}
+              className="input"
+              type="time"
+              value={time}
+              onChange={(event) => setTime(event.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor={`${noteId}-note`}>
+              Заметка
+            </label>
+            <textarea
+              id={`${noteId}-note`}
+              className="input input--area"
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Мастер, салон, что взять с собой"
+              rows={3}
+            />
+          </div>
+
+          <div className="form-actions">
+            <button type="button" className="button button--ghost" onClick={onCancel}>
+              Отмена
+            </button>
+            <button type="submit" className="button" disabled={!canSave}>
+              Сохранить
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

@@ -1,22 +1,45 @@
 import { useMemo, useState } from 'react'
-import { createStore } from '../storage/store'
+import { createStore, type Entry } from '../storage/store'
+import { addEntry, updateEntry, type EntryDraft } from '../storage/state'
 import { todayISO } from '../lib/date'
 import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
+import { EntryForm } from '../screens/EntryForm'
 import { MonthScreen } from '../screens/MonthScreen'
 import { TodayScreen } from '../screens/TodayScreen'
+
+interface FormState {
+  date: string
+  entry?: Entry
+}
 
 /** Каркас приложения: данные, экраны и нижние вкладки. */
 export function App() {
   const [screen, setScreen] = useState<Screen>(DEFAULT_SCREEN)
   const store = useMemo(() => createStore(window.localStorage), [])
-  const [state] = useState(() => store.load().state)
+  const [state, setState] = useState(() => store.load().state)
+  const [form, setForm] = useState<FormState | null>(null)
   const today = todayISO()
+
+  function handleSave(draft: EntryDraft) {
+    const next = form?.entry
+      ? updateEntry(state, form.entry.id, draft)
+      : addEntry(state, draft)
+
+    setState(next)
+    store.save(next)
+    setForm(null)
+  }
 
   return (
     <div className="app">
       <main className="app-main">
         {screen === 'today' ? (
-          <TodayScreen date={today} entries={state.entries} />
+          <TodayScreen
+            date={today}
+            entries={state.entries}
+            onAdd={() => setForm({ date: today })}
+            onEdit={(entry) => setForm({ date: entry.date, entry })}
+          />
         ) : (
           <MonthScreen />
         )}
@@ -38,6 +61,15 @@ export function App() {
           </button>
         ))}
       </nav>
+
+      {form ? (
+        <EntryForm
+          date={form.date}
+          entry={form.entry}
+          onSave={handleSave}
+          onCancel={() => setForm(null)}
+        />
+      ) : null}
     </div>
   )
 }

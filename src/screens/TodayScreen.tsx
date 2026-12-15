@@ -7,10 +7,51 @@ interface TodayScreenProps {
   date: string
   /** Все записи календаря; экран сам оставит нужный день. */
   entries: readonly Entry[]
+  /** Кнопка «+»; без обработчика не показывается. */
+  onAdd?: () => void
+  /** Нажатие на запись; без обработчика строки не кликабельны. */
+  onEdit?: (entry: Entry) => void
+}
+
+function EntryRow({
+  entry,
+  onEdit,
+}: {
+  entry: Entry
+  onEdit?: (entry: Entry) => void
+}) {
+  const content = (
+    <>
+      <span className="entry-time">{entry.time ?? ''}</span>
+      <span className="entry-body">
+        <span className="entry-title">{entry.title}</span>
+        {entry.note ? <span className="entry-note">{entry.note}</span> : null}
+      </span>
+      {entry.done ? (
+        <span className="entry-done" aria-label="Сделано">
+          ✓
+        </span>
+      ) : null}
+    </>
+  )
+
+  if (!onEdit) {
+    return <div className="entry">{content}</div>
+  }
+
+  return (
+    <button
+      type="button"
+      className="entry entry--actionable"
+      onClick={() => onEdit(entry)}
+    >
+      {content}
+    </button>
+  )
 }
 
 /** Главный экран: список процедур на сегодняшний день (SPEC 3.1). */
-export function TodayScreen({ date, entries }: TodayScreenProps) {
+export function TodayScreen({ date, entries, onAdd, onEdit }: TodayScreenProps) {
   const dayEntries = sortByTime(entriesForDay(entries, date))
 
   return (
@@ -30,24 +71,23 @@ export function TodayScreen({ date, entries }: TodayScreenProps) {
       ) : (
         <ul className="entries">
           {dayEntries.map((entry) => (
-            <li
-              key={entry.id}
-              className={entry.done ? 'entry is-done' : 'entry'}
-            >
-              <span className="entry-time">{entry.time ?? ''}</span>
-              <div className="entry-body">
-                <p className="entry-title">{entry.title}</p>
-                {entry.note ? <p className="entry-note">{entry.note}</p> : null}
-              </div>
-              {entry.done ? (
-                <span className="entry-done" aria-label="Сделано">
-                  ✓
-                </span>
-              ) : null}
+            <li key={entry.id} className={entry.done ? 'is-done' : undefined}>
+              <EntryRow entry={entry} onEdit={onEdit} />
             </li>
           ))}
         </ul>
       )}
+
+      {onAdd ? (
+        <button
+          type="button"
+          className="fab"
+          aria-label="Добавить процедуру"
+          onClick={onAdd}
+        >
+          +
+        </button>
+      ) : null}
     </section>
   )
 }
