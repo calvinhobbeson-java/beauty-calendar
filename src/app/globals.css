@@ -44,6 +44,9 @@
   /* Минимальная зона нажатия пальцем */
   --tap: 44px;
 
+  /* Силуэты котиков на фоне — того же цвета, что и кнопки */
+  --cat-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='rotate(-5 60 60)' fill='%23d9a8ae' fill-opacity='0.22'%3E%3Cpath d='M43 31 L37 6 L59 20 Z'/%3E%3Cpath d='M77 31 L83 6 L61 20 Z'/%3E%3Ccircle cx='60' cy='38' r='18'/%3E%3Cpath d='M60 50 C 45 50 34 66 34 88 C 34 102 46 110 60 110 C 74 110 86 102 86 88 C 86 66 75 50 60 50 Z'/%3E%3Cpath d='M84 102 C 94 106 104 100 104 88' fill='none' stroke='%23d9a8ae' stroke-opacity='0.22' stroke-width='7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+
   color-scheme: light dark;
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
@@ -51,9 +54,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #241f23;
-    --surface: #2e272c;
-    --surface-soft: #383035;
+    --bg: #281f24;
+    --surface: #342a30;
+    --surface-soft: #3f343a;
     --text: #f3e6ec;
     --text-muted: #b8a7b0;
     --line: rgba(243, 230, 236, 0.12);
@@ -62,6 +65,7 @@
     --danger-soft: #4a2b34;
     --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.3);
     --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.35);
+    --cat-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='rotate(-5 60 60)' fill='%23c98b9b' fill-opacity='0.12'%3E%3Cpath d='M43 31 L37 6 L59 20 Z'/%3E%3Cpath d='M77 31 L83 6 L61 20 Z'/%3E%3Ccircle cx='60' cy='38' r='18'/%3E%3Cpath d='M60 50 C 45 50 34 66 34 88 C 34 102 46 110 60 110 C 74 110 86 102 86 88 C 86 66 75 50 60 50 Z'/%3E%3Cpath d='M84 102 C 94 106 104 100 104 88' fill='none' stroke='%23c98b9b' stroke-opacity='0.12' stroke-width='7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
   }
 }
 
@@ -81,6 +85,9 @@ body {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background-image: var(--cat-pattern);
+  background-size: 132px 132px;
+  background-repeat: repeat;
   -webkit-font-smoothing: antialiased;
 }
 
