@@ -13,10 +13,10 @@
 
 ## Текущее состояние
 
-- **Этап:** 0 — подготовка.
-- **Сделано:** требования согласованы, документы созданы.
-- **Следующая задача:** T0.3 (проект Vite + React + TS), затем T0.1/T0.2 (GitHub).
-- **Блокеров нет.**
+- **Этап:** 0 завершён, начинается этап 1 (каркас и стиль).
+- **Сделано:** требования согласованы, документы созданы, проект инициализирован (Vite + React + TS, линтер, сборка).
+- **Следующая задача:** T1.1 (дизайн-токены и темы). Параллельно можно T1.3 (иконка и манифест).
+- **Блокер:** выкладка на GitHub Pages (T0.2, T1.4) — по правилу «на GitHub ничего не отправляем» ждёт разрешения. Показ на телефоне возможен через локальный сервер в домашней сети (`npm run dev -- --host`).
 
 ## Открытые вопросы
 
@@ -52,3 +52,29 @@
 **Решения:** палитра из 12 пастельных цветов зафиксирована в `SPEC.md`, приложение А; текст на заливке — `#4A3A44`.
 
 **Дальше:** T0.3 — инициализация проекта.
+
+### T0.3. Проект Vite + React + TS — 15.12.2026
+
+**Что сделано:**
+- `package.json` (имя `beauty-calendar`, скрипты `dev` / `build` / `preview` / `typecheck` / `lint`), `package-lock.json`.
+- `tsconfig.json` в строгом режиме, единый для приложения и `vite.config.ts`.
+- `vite.config.ts`: `base = /beauty-calendar/` только для production-сборки, в разработке — `/`.
+- `eslint.config.js` (flat config: js, typescript-eslint, react-hooks, react-refresh).
+- `index.html` (`lang="ru"`, viewport с `viewport-fit=cover`, `theme-color`), `src/main.tsx`, `src/app/App.tsx` — заглушка с названием приложения, `src/app/globals.css` — минимальная база: фон, тёмно-сливовый текст, тёмная тема по системной настройке, safe-area.
+- Установлены зависимости: react, react-dom; dev — typescript, vite, @vitejs/plugin-react, eslint и плагины.
+
+**Проверка:**
+- `npm run typecheck` — без ошибок.
+- `npm run lint` — без ошибок.
+- `npm run build` — собрано: `dist/index.html`, `dist/assets/*.css` (1.04 kB), `dist/assets/*.js` (219.42 kB), время 155 мс.
+- `npm run dev` — сервер поднялся за 205 мс, `GET http://localhost:5173/` вернул `200` и корректный HTML с `lang="ru"`; сервер остановлен.
+- `dist/` и `node_modules/` в git не попадают (`.gitignore`).
+
+**Решения:**
+- Один `tsconfig.json` вместо трёх из шаблона Vite: проект маленький, меньше файлов. `typecheck` = `tsc --noEmit`, `build` вызывает его перед сборкой.
+- `base` подставляется только на сборке, чтобы dev-сервер жил на обычном `http://localhost:5173/`.
+- ESLint 10 + react-hooks 7: конфиг берётся из `reactHooks.configs.flat['recommended-latest']` — старый путь `configs['recommended-latest']` отдаёт eslintrc-формат и падает.
+- Vitest пока не добавлен: тесты начинаются с T2.1 по `AGENTS.md`.
+- На экране пока заглушка; реальные экраны — T1.2.
+
+**Дальше:** T1.1 — дизайн-токены и темы (независимо от неё — T1.3, иконка и манифест).
