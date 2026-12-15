@@ -13,12 +13,16 @@
 ```bash
 npm install          # зависимости
 npm run dev          # разработка, http://localhost:5173
+npm run dev:host     # то же + доступ с телефона по Wi-Fi (адрес Network в выводе)
 npm run typecheck    # tsc --noEmit, типы
 npm test             # Vitest, один прогон
 npm run lint         # ESLint
 npm run build        # сборка в dist/ (base = /beauty-calendar/)
 npm run preview      # проверка собранной версии локально
 ```
+
+Показ на телефоне: запустить `npm run dev:host`, открыть на телефоне адрес `Network` из вывода
+(телефон и компьютер — в одной Wi-Fi сети). Публикации на GitHub Pages нет: `push` запрещён.
 
 Тестовый фреймворк — Vitest. Тесты появляются с T2.1 (модель данных и хранилище).
 
