@@ -1,0 +1,20 @@
+# зависимости
+node_modules/
+
+# сборка
+dist/
+dist-ssr/
+coverage/
+
+# локальное
+*.local
+.env
+.env.*
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# система
+.DS_Store
+Thumbs.db
+*.log
