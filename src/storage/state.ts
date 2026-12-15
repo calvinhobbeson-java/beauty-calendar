@@ -110,3 +110,24 @@ export function restoreEntry(state: CalendarState, entry: Entry): CalendarState 
   if (state.entries.some((current) => current.id === entry.id)) return state
   return { ...state, entries: [...state.entries, entry] }
 }
+
+/** Ставит или снимает отметку «сделано». Неизвестный id — без изменений. */
+export function toggleDone(
+  state: CalendarState,
+  id: string,
+  now: Date = new Date(),
+): CalendarState {
+  const current = state.entries.find((entry) => entry.id === id)
+  if (!current) return state
+
+  const updated: Entry = {
+    ...current,
+    done: !current.done,
+    updatedAt: now.toISOString(),
+  }
+
+  return {
+    ...state,
+    entries: state.entries.map((entry) => (entry.id === id ? updated : entry)),
+  }
+}

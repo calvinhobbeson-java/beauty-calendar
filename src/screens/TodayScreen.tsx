@@ -11,14 +11,47 @@ interface TodayScreenProps {
   onAdd?: () => void
   /** Нажатие на запись; без обработчика строки не кликабельны. */
   onEdit?: (entry: Entry) => void
+  /** Галочка «сделано»; без обработчика отметки не показываются. */
+  onToggle?: (entry: Entry) => void
+}
+
+function EntryCheck({
+  entry,
+  onToggle,
+}: {
+  entry: Entry
+  onToggle?: (entry: Entry) => void
+}) {
+  if (!onToggle) {
+    if (!entry.done) return null
+    return (
+      <span className="entry-check is-checked" aria-label="Сделано">
+        ✓
+      </span>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      className={entry.done ? 'entry-check is-checked' : 'entry-check'}
+      aria-label={entry.done ? 'Сделано' : 'Отметить как сделанное'}
+      aria-pressed={entry.done}
+      onClick={() => onToggle(entry)}
+    >
+      {entry.done ? '✓' : null}
+    </button>
+  )
 }
 
 function EntryRow({
   entry,
   onEdit,
+  onToggle,
 }: {
   entry: Entry
   onEdit?: (entry: Entry) => void
+  onToggle?: (entry: Entry) => void
 }) {
   const content = (
     <>
@@ -27,31 +60,35 @@ function EntryRow({
         <span className="entry-title">{entry.title}</span>
         {entry.note ? <span className="entry-note">{entry.note}</span> : null}
       </span>
-      {entry.done ? (
-        <span className="entry-done" aria-label="Сделано">
-          ✓
-        </span>
-      ) : null}
     </>
   )
 
-  if (!onEdit) {
-    return <div className="entry">{content}</div>
-  }
-
   return (
-    <button
-      type="button"
-      className="entry entry--actionable"
-      onClick={() => onEdit(entry)}
-    >
-      {content}
-    </button>
+    <div className="entry">
+      <EntryCheck entry={entry} onToggle={onToggle} />
+      {onEdit ? (
+        <button
+          type="button"
+          className="entry-main entry--actionable"
+          onClick={() => onEdit(entry)}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className="entry-main">{content}</div>
+      )}
+    </div>
   )
 }
 
 /** Главный экран: список процедур на сегодняшний день (SPEC 3.1). */
-export function TodayScreen({ date, entries, onAdd, onEdit }: TodayScreenProps) {
+export function TodayScreen({
+  date,
+  entries,
+  onAdd,
+  onEdit,
+  onToggle,
+}: TodayScreenProps) {
   const dayEntries = sortByTime(entriesForDay(entries, date))
 
   return (
@@ -72,7 +109,7 @@ export function TodayScreen({ date, entries, onAdd, onEdit }: TodayScreenProps) 
         <ul className="entries">
           {dayEntries.map((entry) => (
             <li key={entry.id} className={entry.done ? 'is-done' : undefined}>
-              <EntryRow entry={entry} onEdit={onEdit} />
+              <EntryRow entry={entry} onEdit={onEdit} onToggle={onToggle} />
             </li>
           ))}
         </ul>

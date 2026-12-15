@@ -4,6 +4,7 @@ import {
   addEntry,
   removeEntry,
   restoreEntry,
+  toggleDone,
   updateEntry,
   type EntryDraft,
 } from '../storage/state'
@@ -65,6 +66,7 @@ export function App() {
             entries={state.entries}
             onAdd={() => setForm({ date: today })}
             onEdit={(entry) => setForm({ date: entry.date, entry })}
+            onToggle={(entry) => persist(toggleDone(state, entry.id))}
           />
         ) : (
           <MonthScreen />
