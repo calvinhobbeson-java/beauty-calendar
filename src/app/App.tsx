@@ -1,16 +1,25 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { createStore } from '../storage/store'
+import { todayISO } from '../lib/date'
 import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
 import { MonthScreen } from '../screens/MonthScreen'
 import { TodayScreen } from '../screens/TodayScreen'
 
-/** Каркас приложения: шапка-контент и нижние вкладки. */
+/** Каркас приложения: данные, экраны и нижние вкладки. */
 export function App() {
   const [screen, setScreen] = useState<Screen>(DEFAULT_SCREEN)
+  const store = useMemo(() => createStore(window.localStorage), [])
+  const [state] = useState(() => store.load().state)
+  const today = todayISO()
 
   return (
     <div className="app">
       <main className="app-main">
-        {screen === 'today' ? <TodayScreen /> : <MonthScreen />}
+        {screen === 'today' ? (
+          <TodayScreen date={today} entries={state.entries} />
+        ) : (
+          <MonthScreen />
+        )}
       </main>
 
       <nav className="tabbar" aria-label="Экраны">

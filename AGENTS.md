@@ -26,6 +26,7 @@ node scripts/generate-icons.mjs  # пересобрать иконки в public
 (телефон и компьютер — в одной Wi-Fi сети). Публикации на GitHub Pages нет: `push` запрещён.
 
 Тестовый фреймворк — Vitest. Тесты лежат рядом с кодом (`src/**/*.test.ts`), первый — палитра (`src/ui/tokens.test.ts`).
+Компонентные тесты (`.test.tsx`) начинаются с `// @vitest-environment jsdom`; чистые вычисления идут в окружении `node`.
 
 ## Git
 
