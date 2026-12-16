@@ -114,12 +114,18 @@ export function App() {
         />
       ) : null}
 
-      {dayDate ? (
+      {/* Пока открыта форма, шторку дня прячем: на экране всегда один диалог,
+          а после сохранения возвращаемся в тот же день. */}
+      {dayDate && !form ? (
         <DaySheet
           date={dayDate}
+          entries={state.entries}
           colorId={state.dayColors[dayDate]}
           onPickColor={(colorId) => persist(setDayColor(state, dayDate, colorId))}
           onClearColor={() => persist(clearDayColor(state, dayDate))}
+          onAdd={() => setForm({ date: dayDate })}
+          onEdit={(entry) => setForm({ date: entry.date, entry })}
+          onToggle={(entry) => persist(toggleDone(state, entry.id))}
           onClose={() => setDayDate(null)}
         />
       ) : null}

@@ -335,6 +335,32 @@ body {
   gap: var(--space-4);
 }
 
+/* Шапка дня липнет к верху шторки: «Готово» доступно при любой прокрутке.
+   Верхний отступ шторки компенсируется своим padding-top и отрицательным top. */
+.day-sheet-head {
+  position: sticky;
+  top: calc(-1 * var(--space-5));
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.day-sheet-head .app-header {
+  flex: 1;
+  min-width: 0;
+}
+
+.button.day-sheet-close {
+  flex: 0 0 auto;
+  min-width: 88px;
+  padding: 0 var(--space-4);
+}
+
 .color-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
