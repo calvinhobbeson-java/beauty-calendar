@@ -294,6 +294,32 @@ body {
   font-weight: 600;
 }
 
+/* Цвет дня (SPEC 3.7): палитра пастельная, текст на ней — тёмно-сливовый. */
+.month-day.is-colored {
+  color: #4a3a44;
+  font-weight: 600;
+}
+
+/* Сегодняшний день с заливкой: акцентная заливка уступает цвету, остаётся кольцо. */
+.month-day.is-today.is-colored {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.month-day.is-tappable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.month-day.is-tappable:active {
+  opacity: 0.7;
+}
+
+.month-day.is-tappable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* Точка «в этот день есть записи» (SPEC 3.8): цвет текста, тихая. */
 .month-day-dot {
   width: 4px;
@@ -301,6 +327,52 @@ body {
   border-radius: 50%;
   background: currentColor;
   opacity: 0.6;
+}
+
+.day-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.color-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 56px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #4a3a44;
+  font: inherit;
+  font-size: var(--font-md);
+  line-height: 1;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.color-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.color-swatch:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.color-swatch:active {
+  opacity: 0.7;
 }
 
 .entries {

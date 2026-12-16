@@ -61,7 +61,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isValidDate(value: unknown): value is string {
+/** Проверяет локальную дату YYYY-MM-DD: и формат, и реальность дня. */
+export function isValidISODate(value: unknown): value is string {
   if (typeof value !== 'string') return false
   const match = ISO_DATE.exec(value)
   if (!match) return false
@@ -84,7 +85,7 @@ function normalizeEntry(raw: unknown): Entry | null {
   const { id, date, time, title, note, done, seriesId } = raw
 
   if (typeof id !== 'string' || id.length === 0) return null
-  if (!isValidDate(date)) return null
+  if (!isValidISODate(date)) return null
   if (typeof title !== 'string' || title.trim().length === 0) return null
   if (typeof done !== 'boolean') return null
   if (time !== undefined && (typeof time !== 'string' || !TIME.test(time))) {
@@ -136,7 +137,7 @@ function normalizeDayColors(raw: unknown): {
 
   let dropped = 0
   for (const [date, color] of Object.entries(raw)) {
-    if (isValidDate(date) && typeof color === 'string' && COLOR_ID.test(color)) {
+    if (isValidISODate(date) && typeof color === 'string' && COLOR_ID.test(color)) {
       dayColors[date] = color
     } else {
       dropped += 1

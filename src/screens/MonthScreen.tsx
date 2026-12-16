@@ -6,7 +6,8 @@ import {
   WEEKDAYS_SHORT,
   type MonthRef,
 } from '../lib/month'
-import type { Entry } from '../storage/store'
+import type { DayColors, Entry } from '../storage/store'
+import { findDayColor } from '../ui/tokens'
 
 interface MonthScreenProps {
   /** Сегодняшняя дата YYYY-MM-DD — отмечается отдельно. */
@@ -15,10 +16,14 @@ interface MonthScreenProps {
   month: MonthRef
   /** Все записи: дни с ними получают точку под числом (SPEC 3.8). */
   entries?: readonly Entry[]
+  /** Выбранные цвета дней: дата → идентификатор цвета (SPEC 3.7). */
+  dayColors?: DayColors
   /** Листание назад; без обработчика стрелки не показываются. */
   onPrevMonth?: () => void
   /** Листание вперёд; без обработчика стрелки не показываются. */
   onNextMonth?: () => void
+  /** Тап по числу открывает день; без обработчика клетки не нажимаются. */
+  onOpenDay?: (date: string) => void
 }
 
 /** Экран «Месяц»: сетка дней, заголовок и листание (SPEC 3.6). */
@@ -26,8 +31,10 @@ export function MonthScreen({
   today,
   month,
   entries,
+  dayColors,
   onPrevMonth,
   onNextMonth,
+  onOpenDay,
 }: MonthScreenProps) {
   const title = formatMonthTitle(month)
   const weeks = buildMonthWeeks(month, today)
@@ -75,33 +82,59 @@ export function MonthScreen({
 
         {weeks.map((week, weekIndex) => (
           <div className="month-week" role="row" key={weekIndex}>
-            {week.map((cell, cellIndex) =>
-              cell ? (
+            {week.map((cell, cellIndex) => {
+              if (!cell) {
+                return (
+                  <div
+                    key={`empty-${weekIndex}-${cellIndex}`}
+                    role="gridcell"
+                    className="month-day is-empty"
+                    aria-hidden="true"
+                  />
+                )
+              }
+
+              const color = findDayColor(dayColors?.[cell.date] ?? '')
+              const hasEntries = markedDates.has(cell.date)
+
+              const labelParts = [formatDayTitle(cell.date)]
+              if (color) labelParts.push(`цвет «${color.name}»`)
+              if (hasEntries) labelParts.push('есть записи')
+
+              const className = ['month-day']
+              if (cell.isToday) className.push('is-today')
+              if (color) className.push('is-colored')
+              if (onOpenDay) className.push('is-tappable')
+
+              return (
                 <div
                   key={cell.date}
                   role="gridcell"
-                  className={cell.isToday ? 'month-day is-today' : 'month-day'}
-                  aria-label={
-                    markedDates.has(cell.date)
-                      ? `${formatDayTitle(cell.date)}, есть записи`
-                      : formatDayTitle(cell.date)
-                  }
+                  className={className.join(' ')}
+                  aria-label={labelParts.join(', ')}
                   aria-current={cell.isToday ? 'date' : undefined}
+                  style={color ? { background: color.hex } : undefined}
+                  tabIndex={onOpenDay ? 0 : undefined}
+                  onClick={onOpenDay ? () => onOpenDay(cell.date) : undefined}
+                  onKeyDown={
+                    onOpenDay
+                      ? (event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            onOpenDay(cell.date)
+                          }
+                        }
+                      : undefined
+                  }
                 >
                   <span className="month-day-number">{cell.day}</span>
-                  {markedDates.has(cell.date) ? (
+                  {/* Заливка дня уже отличает его от пустого — точка остаётся дню без цвета. */}
+                  {hasEntries && !color ? (
                     <span className="month-day-dot" aria-hidden="true" />
                   ) : null}
                 </div>
-              ) : (
-                <div
-                  key={`empty-${weekIndex}-${cellIndex}`}
-                  role="gridcell"
-                  className="month-day is-empty"
-                  aria-hidden="true"
-                />
-              ),
-            )}
+              )
+            })}
           </div>
         ))}
       </div>

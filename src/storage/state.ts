@@ -1,4 +1,6 @@
 import type { CalendarState, Entry } from './store'
+import { isValidISODate } from './store'
+import { findDayColor } from '../ui/tokens'
 
 /** То, что вводится в форме: без служебных полей записи. */
 export interface EntryDraft {
@@ -131,3 +133,35 @@ export function toggleDone(
     entries: state.entries.map((entry) => (entry.id === id ? updated : entry)),
   }
 }
+
+/**
+ * Красит день из палитры (SPEC 3.7). Цвет относится ко дню целиком,
+ * поэтому хранится отдельно от записей: дата → идентификатор цвета.
+ */
+export function setDayColor(
+  state: CalendarState,
+  date: string,
+  colorId: string,
+): CalendarState {
+  if (!isValidISODate(date)) {
+    throw new Error('Дата дня должна быть в формате ГГГГ-ММ-ДД')
+  }
+  if (!findDayColor(colorId)) {
+    throw new Error('Такого цвета нет в палитре')
+  }
+
+  return {
+    ...state,
+    dayColors: { ...state.dayColors, [date]: colorId },
+  }
+}
+
+/** Снимает цвет дня. У дня без цвета состояние возвращается без изменений. */
+export function clearDayColor(state: CalendarState, date: string): CalendarState {
+  if (!(date in state.dayColors)) return state
+
+  const dayColors = { ...state.dayColors }
+  delete dayColors[date]
+  return { ...state, dayColors }
+}
+

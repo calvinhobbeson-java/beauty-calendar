@@ -2,8 +2,10 @@ import { useCallback, useMemo, useState } from 'react'
 import { createStore, type Entry } from '../storage/store'
 import {
   addEntry,
+  clearDayColor,
   removeEntry,
   restoreEntry,
+  setDayColor,
   toggleDone,
   updateEntry,
   type EntryDraft,
@@ -11,6 +13,7 @@ import {
 import { todayISO } from '../lib/date'
 import { monthFromISO, shiftMonth } from '../lib/month'
 import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
+import { DaySheet } from '../screens/DaySheet'
 import { EntryForm } from '../screens/EntryForm'
 import { MonthScreen } from '../screens/MonthScreen'
 import { TodayScreen } from '../screens/TodayScreen'
@@ -29,6 +32,7 @@ export function App() {
   const [form, setForm] = useState<FormState | null>(null)
   const [deleted, setDeleted] = useState<Entry | null>(null)
   const [month, setMonth] = useState(() => monthFromISO(todayISO()))
+  const [dayDate, setDayDate] = useState<string | null>(null)
   const today = todayISO()
 
   function persist(next: typeof state) {
@@ -75,8 +79,10 @@ export function App() {
             today={today}
             month={month}
             entries={state.entries}
+            dayColors={state.dayColors}
             onPrevMonth={() => setMonth((current) => shiftMonth(current, -1))}
             onNextMonth={() => setMonth((current) => shiftMonth(current, 1))}
+            onOpenDay={(date) => setDayDate(date)}
           />
         )}
       </main>
@@ -105,6 +111,16 @@ export function App() {
           onSave={handleSave}
           onCancel={() => setForm(null)}
           onDelete={handleDelete}
+        />
+      ) : null}
+
+      {dayDate ? (
+        <DaySheet
+          date={dayDate}
+          colorId={state.dayColors[dayDate]}
+          onPickColor={(colorId) => persist(setDayColor(state, dayDate, colorId))}
+          onClearColor={() => persist(clearDayColor(state, dayDate))}
+          onClose={() => setDayDate(null)}
         />
       ) : null}
 
