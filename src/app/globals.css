@@ -602,6 +602,32 @@ button.entry-check::after {
   color: var(--text-muted);
 }
 
+/* Подсказки названий из истории (SPEC 3.10) */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.suggestion:active {
+  background: var(--accent);
+}
+
 .input {
   width: 100%;
   min-height: var(--tap);

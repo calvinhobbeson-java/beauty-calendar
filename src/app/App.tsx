@@ -12,6 +12,7 @@ import {
 } from '../storage/state'
 import { todayISO } from '../lib/date'
 import { monthFromISO, shiftMonth } from '../lib/month'
+import { titleHistory } from '../lib/titleSuggestions'
 import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
 import { DaySheet } from '../screens/DaySheet'
 import { EntryForm } from '../screens/EntryForm'
@@ -34,6 +35,7 @@ export function App() {
   const [month, setMonth] = useState(() => monthFromISO(todayISO()))
   const [dayDate, setDayDate] = useState<string | null>(null)
   const today = todayISO()
+  const knownTitles = useMemo(() => titleHistory(state.entries), [state.entries])
 
   function persist(next: typeof state) {
     setState(next)
@@ -108,6 +110,7 @@ export function App() {
         <EntryForm
           date={form.date}
           entry={form.entry}
+          knownTitles={knownTitles}
           onSave={handleSave}
           onCancel={() => setForm(null)}
           onDelete={handleDelete}

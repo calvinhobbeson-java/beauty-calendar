@@ -2,12 +2,15 @@ import { useId, useState, type FormEvent } from 'react'
 import type { Entry } from '../storage/store'
 import type { EntryDraft } from '../storage/state'
 import { formatDayTitle } from '../lib/date'
+import { suggestTitles } from '../lib/titleSuggestions'
 
 interface EntryFormProps {
   /** Дата дня, к которому относится запись. */
   date: string
   /** Если передана — форма работает в режиме правки. */
   entry?: Entry
+  /** Названия из прошлых записей: подсказки при вводе (SPEC 3.10). */
+  knownTitles?: readonly string[]
   onSave: (draft: EntryDraft) => void
   onCancel: () => void
   /** Если передан, в режиме правки появляется удаление с подтверждением. */
@@ -18,6 +21,7 @@ interface EntryFormProps {
 export function EntryForm({
   date,
   entry,
+  knownTitles,
   onSave,
   onCancel,
   onDelete,
@@ -33,6 +37,7 @@ export function EntryForm({
   const hintId = useId()
 
   const canSave = title.trim().length > 0
+  const hints = knownTitles ? suggestTitles(knownTitles, title) : []
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -74,6 +79,23 @@ export function EntryForm({
               enterKeyHint="next"
               aria-describedby={canSave ? undefined : hintId}
             />
+
+            {hints.length > 0 ? (
+              <ul className="suggestions" aria-label="Подсказки названий">
+                {hints.map((hint) => (
+                  <li key={hint}>
+                    <button
+                      type="button"
+                      className="suggestion"
+                      onClick={() => setTitle(hint)}
+                    >
+                      {hint}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
             {canSave ? null : (
               <p className="field-hint" id={hintId}>
                 Введите название — без него сохранить нельзя.
