@@ -74,6 +74,7 @@ export function App() {
           <MonthScreen
             today={today}
             month={month}
+            entries={state.entries}
             onPrevMonth={() => setMonth((current) => shiftMonth(current, -1))}
             onNextMonth={() => setMonth((current) => shiftMonth(current, 1))}
           />
