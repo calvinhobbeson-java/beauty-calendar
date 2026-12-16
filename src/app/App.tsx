@@ -9,6 +9,7 @@ import {
   type EntryDraft,
 } from '../storage/state'
 import { todayISO } from '../lib/date'
+import { monthFromISO, shiftMonth } from '../lib/month'
 import { DEFAULT_SCREEN, SCREENS, type Screen } from './navigation'
 import { EntryForm } from '../screens/EntryForm'
 import { MonthScreen } from '../screens/MonthScreen'
@@ -27,6 +28,7 @@ export function App() {
   const [state, setState] = useState(() => store.load().state)
   const [form, setForm] = useState<FormState | null>(null)
   const [deleted, setDeleted] = useState<Entry | null>(null)
+  const [month, setMonth] = useState(() => monthFromISO(todayISO()))
   const today = todayISO()
 
   function persist(next: typeof state) {
@@ -69,7 +71,12 @@ export function App() {
             onToggle={(entry) => persist(toggleDone(state, entry.id))}
           />
         ) : (
-          <MonthScreen />
+          <MonthScreen
+            today={today}
+            month={month}
+            onPrevMonth={() => setMonth((current) => shiftMonth(current, -1))}
+            onNextMonth={() => setMonth((current) => shiftMonth(current, 1))}
+          />
         )}
       </main>
 
