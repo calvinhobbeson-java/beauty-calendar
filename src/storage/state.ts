@@ -123,6 +123,72 @@ export function addEntry(
   }
 }
 
+/** Область правки или удаления записи серии (SPEC 3.12). */
+export type SeriesScope = 'one' | 'series'
+
+/** Сколько записей в серии; без seriesId или для неизвестной серии — 0. */
+export function seriesSize(state: CalendarState, seriesId?: string): number {
+  if (!seriesId) return 0
+  return state.entries.filter((entry) => entry.seriesId === seriesId).length
+}
+
+/**
+ * Применяет правку ко всем записям серии (SPEC 3.12): название, время и заметка
+ * меняются у каждой даты, а сами даты, id, отметки «сделано» и seriesId остаются.
+ * Запись без серии и неизвестный id обрабатываются как в updateEntry.
+ */
+export function updateEntrySeries(
+  state: CalendarState,
+  id: string,
+  draft: EntryDraft,
+  now: Date = new Date(),
+): CalendarState {
+  const current = state.entries.find((entry) => entry.id === id)
+  if (!current) return state
+  if (!current.seriesId) return updateEntry(state, id, draft, now)
+
+  const clean = normalizeDraft(draft)
+  const timestamp = now.toISOString()
+
+  return {
+    ...state,
+    entries: state.entries.map((entry) => {
+      if (entry.seriesId !== current.seriesId) return entry
+      const updated: Entry = {
+        ...entry,
+        title: clean.title,
+        updatedAt: timestamp,
+      }
+      if (clean.time) {
+        updated.time = clean.time
+      } else {
+        delete updated.time
+      }
+      if (clean.note) {
+        updated.note = clean.note
+      } else {
+        delete updated.note
+      }
+      return updated
+    }),
+  }
+}
+
+/**
+ * Удаляет всю серию записи (SPEC 3.12). Одиночная запись и неизвестный id —
+ * как в removeEntry; цвета дней и другие записи не трогаются.
+ */
+export function removeEntrySeries(state: CalendarState, id: string): CalendarState {
+  const current = state.entries.find((entry) => entry.id === id)
+  if (!current) return state
+  if (!current.seriesId) return removeEntry(state, id)
+
+  return {
+    ...state,
+    entries: state.entries.filter((entry) => entry.seriesId !== current.seriesId),
+  }
+}
+
 /** Удаляет запись. Неизвестный идентификатор — состояние без изменений. */
 export function removeEntry(state: CalendarState, id: string): CalendarState {
   if (!state.entries.some((entry) => entry.id === id)) return state

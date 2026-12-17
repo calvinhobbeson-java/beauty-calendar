@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { Entry } from '../storage/store'
-import type { EntryDraft } from '../storage/state'
+import type { EntryDraft, SeriesScope } from '../storage/state'
 import { formatDayTitle } from '../lib/date'
 import { validateRepeat, type RepeatUnit } from '../lib/repeat'
 import { suggestTitles } from '../lib/titleSuggestions'
@@ -16,10 +16,16 @@ interface EntryFormProps {
   pinnedTitles?: readonly string[]
   /** Переключает закрепление названия; без обработчика панели закрепления нет. */
   onTogglePin?: (title: string) => void
-  onSave: (draft: EntryDraft) => void
+  /**
+   * Сколько записей в серии, включая эту (SPEC 3.12). Если больше одной,
+   * форма спрашивает: изменить/удалить только эту дату или всю серию.
+   */
+  seriesCount?: number
+  /** Область 'series' передаётся вторым аргументом, если выбрана вся серия. */
+  onSave: (draft: EntryDraft, scope?: SeriesScope) => void
   onCancel: () => void
   /** Если передан, в режиме правки появляется удаление с подтверждением. */
-  onDelete?: (entry: Entry) => void
+  onDelete?: (entry: Entry, scope?: SeriesScope) => void
 }
 
 /** Форма создания и редактирования записи (SPEC 3.2, 3.3). */
@@ -29,6 +35,7 @@ export function EntryForm({
   knownTitles,
   pinnedTitles,
   onTogglePin,
+  seriesCount,
   onSave,
   onCancel,
   onDelete,
@@ -42,6 +49,7 @@ export function EntryForm({
   const [repeatEvery, setRepeatEvery] = useState('1')
   const [repeatUnit, setRepeatUnit] = useState<RepeatUnit>('days')
   const [repeatUntil, setRepeatUntil] = useState('')
+  const [scope, setScope] = useState<SeriesScope>('one')
 
   const titleId = useId()
   const timeId = useId()
@@ -51,6 +59,7 @@ export function EntryForm({
   const repeatEveryId = useId()
   const repeatUnitId = useId()
   const repeatUntilId = useId()
+  const seriesHintId = useId()
 
   // Повтор настраивается только при создании записи (SPEC 3.11).
   const showRepeat = !entry && repeatOn
@@ -65,6 +74,10 @@ export function EntryForm({
       )
     : null
   const canSave = title.trim().length > 0 && repeatError === null
+  // Серия из одной даты ничем не отличается от одиночной записи — не спрашиваем.
+  const seriesCountValue = seriesCount ?? 0
+  const inSeries = Boolean(entry) && seriesCountValue > 1
+  const seriesChosen = inSeries && scope === 'series'
   const pinned = pinnedTitles ?? []
   const hints = knownTitles
     ? suggestTitles(knownTitles, title, undefined, pinned)
@@ -93,7 +106,11 @@ export function EntryForm({
         until: repeatUntil,
       }
     }
-    onSave(draft)
+    if (seriesChosen) {
+      onSave(draft, 'series')
+    } else {
+      onSave(draft)
+    }
   }
 
   return (
@@ -229,6 +246,46 @@ export function EntryForm({
             />
           </div>
 
+          {inSeries ? (
+            <fieldset className="series-scope">
+              <legend className="series-scope-legend">
+                Записей в серии: {seriesCountValue}. Что изменить?
+              </legend>
+              <div className="series-option">
+                <label className="series-option-label">
+                  <input
+                    type="radio"
+                    name={`${titleId}-scope`}
+                    value="one"
+                    checked={scope === 'one'}
+                    aria-describedby={`${seriesHintId}-one`}
+                    onChange={() => setScope('one')}
+                  />
+                  <span>Только эту дату</span>
+                </label>
+                <p className="series-option-hint" id={`${seriesHintId}-one`}>
+                  Остальные даты серии не изменятся
+                </p>
+              </div>
+              <div className="series-option">
+                <label className="series-option-label">
+                  <input
+                    type="radio"
+                    name={`${titleId}-scope`}
+                    value="series"
+                    checked={scope === 'series'}
+                    aria-describedby={`${seriesHintId}-series`}
+                    onChange={() => setScope('series')}
+                  />
+                  <span>Всю серию</span>
+                </label>
+                <p className="series-option-hint" id={`${seriesHintId}-series`}>
+                  Название, время и заметка изменятся на всех датах
+                </p>
+              </div>
+            </fieldset>
+          ) : null}
+
           {!entry ? (
             <div className="field repeat-field">
               <label className="repeat-toggle">
@@ -301,7 +358,17 @@ export function EntryForm({
 
           {confirmingDelete && entry ? (
             <div className="confirm">
-              <p className="confirm-text">Удалить «{entry.title}»?</p>
+              <p className="confirm-text">
+                {seriesChosen
+                  ? `Удалить всю серию «${entry.title}»?`
+                  : `Удалить «${entry.title}»?`}
+              </p>
+              {seriesChosen ? (
+                <p className="field-hint">
+                  Будут удалены все записи серии. Их можно вернуть кнопкой
+                  «Вернуть» сразу после удаления.
+                </p>
+              ) : null}
               <div className="form-actions">
                 <button
                   type="button"
@@ -313,7 +380,9 @@ export function EntryForm({
                 <button
                   type="button"
                   className="button button--danger"
-                  onClick={() => onDelete?.(entry)}
+                  onClick={() =>
+                    seriesChosen ? onDelete?.(entry, 'series') : onDelete?.(entry)
+                  }
                 >
                   Удалить
                 </button>

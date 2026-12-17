@@ -5,12 +5,16 @@ import {
   clearDayColor,
   pinTitle,
   removeEntry,
+  removeEntrySeries,
   restoreEntry,
+  seriesSize,
   setDayColor,
   toggleDone,
   unpinTitle,
   updateEntry,
+  updateEntrySeries,
   type EntryDraft,
+  type SeriesScope,
 } from '../storage/state'
 import { todayISO } from '../lib/date'
 import { monthFromISO, shiftMonth } from '../lib/month'
@@ -33,7 +37,8 @@ export function App() {
   const store = useMemo(() => createStore(window.localStorage), [])
   const [state, setState] = useState(() => store.load().state)
   const [form, setForm] = useState<FormState | null>(null)
-  const [deleted, setDeleted] = useState<Entry | null>(null)
+  // Удалённые записи ждут «Вернуть»: одна запись или вся серия целиком.
+  const [deleted, setDeleted] = useState<Entry[] | null>(null)
   const [month, setMonth] = useState(() => monthFromISO(todayISO()))
   const [dayDate, setDayDate] = useState<string | null>(null)
   const today = todayISO()
@@ -44,24 +49,38 @@ export function App() {
     store.save(next)
   }
 
-  function handleSave(draft: EntryDraft) {
+  function handleSave(draft: EntryDraft, scope?: SeriesScope) {
     const next = form?.entry
-      ? updateEntry(state, form.entry.id, draft)
+      ? scope === 'series'
+        ? updateEntrySeries(state, form.entry.id, draft)
+        : updateEntry(state, form.entry.id, draft)
       : addEntry(state, draft)
 
     persist(next)
     setForm(null)
   }
 
-  function handleDelete(entry: Entry) {
-    persist(removeEntry(state, entry.id))
+  function handleDelete(entry: Entry, scope?: SeriesScope) {
+    if (scope === 'series' && entry.seriesId) {
+      const removed = state.entries.filter(
+        (item) => item.seriesId === entry.seriesId,
+      )
+      persist(removeEntrySeries(state, entry.id))
+      setDeleted(removed)
+    } else {
+      persist(removeEntry(state, entry.id))
+      setDeleted([entry])
+    }
     setForm(null)
-    setDeleted(entry)
   }
 
   function handleUndo() {
     if (!deleted) return
-    persist(restoreEntry(state, deleted))
+    const restored = deleted.reduce(
+      (current, entry) => restoreEntry(current, entry),
+      state,
+    )
+    persist(restored)
     setDeleted(null)
   }
 
@@ -120,6 +139,11 @@ export function App() {
           knownTitles={knownTitles}
           pinnedTitles={state.pinnedTitles ?? []}
           onTogglePin={handleTogglePin}
+          seriesCount={
+            form.entry?.seriesId
+              ? seriesSize(state, form.entry.seriesId)
+              : undefined
+          }
           onSave={handleSave}
           onCancel={() => setForm(null)}
           onDelete={handleDelete}
@@ -144,7 +168,11 @@ export function App() {
 
       {deleted ? (
         <UndoToast
-          message={`Удалено: ${deleted.title}`}
+          message={
+            deleted.length > 1
+              ? `Удалено: ${deleted[0]?.title ?? ''} — вся серия`
+              : `Удалено: ${deleted[0]?.title ?? ''}`
+          }
           onUndo={handleUndo}
           onDismiss={dismissUndo}
         />
