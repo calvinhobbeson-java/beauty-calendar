@@ -3,10 +3,12 @@ import { createStore, type Entry } from '../storage/store'
 import {
   addEntry,
   clearDayColor,
+  pinTitle,
   removeEntry,
   restoreEntry,
   setDayColor,
   toggleDone,
+  unpinTitle,
   updateEntry,
   type EntryDraft,
 } from '../storage/state'
@@ -65,6 +67,11 @@ export function App() {
 
   const dismissUndo = useCallback(() => setDeleted(null), [])
 
+  function handleTogglePin(title: string) {
+    const pinned = (state.pinnedTitles ?? []).includes(title)
+    persist(pinned ? unpinTitle(state, title) : pinTitle(state, title))
+  }
+
   return (
     <div className="app">
       <main className="app-main">
@@ -111,6 +118,8 @@ export function App() {
           date={form.date}
           entry={form.entry}
           knownTitles={knownTitles}
+          pinnedTitles={state.pinnedTitles ?? []}
+          onTogglePin={handleTogglePin}
           onSave={handleSave}
           onCancel={() => setForm(null)}
           onDelete={handleDelete}

@@ -165,3 +165,38 @@ export function clearDayColor(state: CalendarState, date: string): CalendarState
   return { ...state, dayColors }
 }
 
+/**
+ * Закрепляет частое название (SPEC 3.10): оно будет всегда первым в подсказках.
+ * Повторное закрепление и пустое название состояние не меняют.
+ */
+export function pinTitle(state: CalendarState, title: string): CalendarState {
+  const clean = title.trim()
+  if (clean.length === 0) {
+    throw new Error('Название для закрепления не может быть пустым')
+  }
+
+  const pinned = state.pinnedTitles ?? []
+  if (pinned.includes(clean)) return state
+
+  return { ...state, pinnedTitles: [...pinned, clean] }
+}
+
+/**
+ * Снимает закрепление названия. Если закреплённых не осталось,
+ * необязательное поле убирается из состояния.
+ */
+export function unpinTitle(state: CalendarState, title: string): CalendarState {
+  const clean = title.trim()
+  const pinned = state.pinnedTitles ?? []
+  if (!pinned.includes(clean)) return state
+
+  const rest = pinned.filter((item) => item !== clean)
+  const next: CalendarState = { ...state }
+  if (rest.length > 0) {
+    next.pinnedTitles = rest
+  } else {
+    delete next.pinnedTitles
+  }
+  return next
+}
+

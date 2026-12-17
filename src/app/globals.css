@@ -628,6 +628,118 @@ button.entry-check::after {
   background: var(--accent);
 }
 
+/* Закреплённое частое название (SPEC 3.10): заметнее обычных подсказок. */
+.suggestion--pinned {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #4a3a44;
+  font-weight: 600;
+}
+
+.pin-manager {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.pin-manager-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pin-manager-toggle[aria-expanded='true'] {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.pin-manager-toggle:focus-visible,
+.pin-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.pin-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pin-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pin-item:active {
+  opacity: 0.7;
+}
+
+.pin-item--pinned {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #4a3a44;
+  font-weight: 600;
+}
+
+.pin-item-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.pin-item--pinned .pin-item-mark {
+  background: rgba(74, 58, 68, 0.16);
+  color: #4a3a44;
+}
+
+.pin-item-title {
+  overflow-wrap: anywhere;
+}
+
 .input {
   width: 100%;
   min-height: var(--tap);

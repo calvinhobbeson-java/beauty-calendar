@@ -35,6 +35,12 @@ export interface CalendarState {
   version: number
   entries: Entry[]
   dayColors: DayColors
+  /**
+   * Закреплённые частые названия (SPEC 3.10), в порядке закрепления.
+   * Поле необязательное: данные без него читаются как есть, а пустой список
+   * не пишется — старые записи остаются прежнего вида.
+   */
+  pinnedTitles?: string[]
 }
 
 export interface ParseOutcome {
@@ -146,6 +152,26 @@ function normalizeDayColors(raw: unknown): {
   return { dayColors, dropped }
 }
 
+function normalizePinnedTitles(raw: unknown): {
+  pinnedTitles: string[]
+  dropped: number
+} {
+  const pinnedTitles: string[] = []
+  if (raw === undefined) return { pinnedTitles, dropped: 0 }
+  if (!Array.isArray(raw)) return { pinnedTitles, dropped: 1 }
+
+  let dropped = 0
+  for (const value of raw) {
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const clean = value.trim()
+      if (!pinnedTitles.includes(clean)) pinnedTitles.push(clean)
+    } else {
+      dropped += 1
+    }
+  }
+  return { pinnedTitles, dropped }
+}
+
 export function parseState(raw: string | null): ParseOutcome {
   if (raw === null) {
     return { state: emptyState(), warning: null }
@@ -202,6 +228,7 @@ export function parseState(raw: string | null): ParseOutcome {
   }
 
   const { dayColors, dropped: droppedColors } = normalizeDayColors(parsed.dayColors)
+  const { pinnedTitles, dropped: droppedPins } = normalizePinnedTitles(parsed.pinnedTitles)
 
   const warnings: string[] = []
   if (droppedEntries > 0) {
@@ -210,9 +237,17 @@ export function parseState(raw: string | null): ParseOutcome {
   if (droppedColors > 0) {
     warnings.push(`Повреждённые цвета дней пропущены: ${droppedColors}.`)
   }
+  if (droppedPins > 0) {
+    warnings.push(
+      `Повреждённые закреплённые названия пропущены: ${droppedPins}.`,
+    )
+  }
+
+  const state: CalendarState = { version: SCHEMA_VERSION, entries, dayColors }
+  if (pinnedTitles.length > 0) state.pinnedTitles = pinnedTitles
 
   return {
-    state: { version: SCHEMA_VERSION, entries, dayColors },
+    state,
     warning: warnings.length > 0 ? warnings.join(' ') : null,
   }
 }
