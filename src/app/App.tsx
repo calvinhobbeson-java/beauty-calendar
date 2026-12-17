@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { createStore, type Entry } from '../storage/store'
+import { backupFilename, buildBackup, serializeBackup } from '../storage/backup'
+import { downloadTextFile } from '../storage/download'
 import {
   addEntry,
   clearDayColor,
@@ -91,6 +93,15 @@ export function App() {
     persist(pinned ? unpinTitle(state, title) : pinTitle(state, title))
   }
 
+  function handleBackup() {
+    const now = new Date()
+    downloadTextFile(
+      backupFilename(now),
+      serializeBackup(buildBackup(state, now)),
+      'application/json',
+    )
+  }
+
   return (
     <div className="app">
       <main className="app-main">
@@ -101,6 +112,7 @@ export function App() {
             onAdd={() => setForm({ date: today })}
             onEdit={(entry) => setForm({ date: entry.date, entry })}
             onToggle={(entry) => persist(toggleDone(state, entry.id))}
+            onBackup={handleBackup}
           />
         ) : (
           <MonthScreen

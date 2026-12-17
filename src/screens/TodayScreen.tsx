@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { Entry } from '../storage/store'
 import { formatDayTitle } from '../lib/date'
 import { entriesForDay, sortByTime } from './dayEntries'
@@ -14,6 +15,8 @@ interface TodayScreenProps {
   onEdit?: (entry: Entry) => void
   /** Галочка «сделано»; без обработчика отметки не показываются. */
   onToggle?: (entry: Entry) => void
+  /** Сохранение резервной копии в файл; без обработчика блока копии нет. */
+  onBackup?: () => void
 }
 
 /** Главный экран: список процедур на сегодняшний день (SPEC 3.1). */
@@ -23,8 +26,10 @@ export function TodayScreen({
   onAdd,
   onEdit,
   onToggle,
+  onBackup,
 }: TodayScreenProps) {
   const dayEntries = sortByTime(entriesForDay(entries, date))
+  const backupTitleId = useId()
 
   return (
     <section className="screen">
@@ -50,6 +55,25 @@ export function TodayScreen({
         >
           +
         </button>
+      ) : null}
+
+      {onBackup ? (
+        <section className="backup" aria-labelledby={backupTitleId}>
+          <h2 className="backup-title" id={backupTitleId}>
+            Резервная копия
+          </h2>
+          <p className="backup-hint">
+            Файл .json со всеми записями, цветами дней и закреплёнными
+            названиями. Его можно сохранить в «Файлы» или Drive.
+          </p>
+          <button
+            type="button"
+            className="button button--ghost button--wide"
+            onClick={onBackup}
+          >
+            Сохранить копию в файл
+          </button>
+        </section>
       ) : null}
     </section>
   )
