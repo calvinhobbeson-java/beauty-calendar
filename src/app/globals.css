@@ -740,6 +740,45 @@ button.entry-check::after {
   overflow-wrap: anywhere;
 }
 
+/* Повтор при создании записи (SPEC 3.11) */
+.repeat-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  font-size: var(--font-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.repeat-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.repeat-row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.repeat-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.repeat-part:nth-child(1) {
+  flex: 0 0 96px;
+}
+
+.field-hint--error {
+  color: var(--danger);
+}
+
 .input {
   width: 100%;
   min-height: var(--tap);

@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { Entry } from '../storage/store'
 import type { EntryDraft } from '../storage/state'
 import { formatDayTitle } from '../lib/date'
+import { validateRepeat, type RepeatUnit } from '../lib/repeat'
 import { suggestTitles } from '../lib/titleSuggestions'
 
 interface EntryFormProps {
@@ -37,14 +38,33 @@ export function EntryForm({
   const [note, setNote] = useState(entry?.note ?? '')
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [pinsOpen, setPinsOpen] = useState(false)
+  const [repeatOn, setRepeatOn] = useState(false)
+  const [repeatEvery, setRepeatEvery] = useState('1')
+  const [repeatUnit, setRepeatUnit] = useState<RepeatUnit>('days')
+  const [repeatUntil, setRepeatUntil] = useState('')
 
   const titleId = useId()
   const timeId = useId()
   const noteId = useId()
   const hintId = useId()
   const pinPanelId = useId()
+  const repeatEveryId = useId()
+  const repeatUnitId = useId()
+  const repeatUntilId = useId()
 
-  const canSave = title.trim().length > 0
+  // Повтор настраивается только при создании записи (SPEC 3.11).
+  const showRepeat = !entry && repeatOn
+  const repeatError = showRepeat
+    ? validateRepeat(
+        {
+          every: repeatEvery.trim() === '' ? Number.NaN : Number(repeatEvery),
+          unit: repeatUnit,
+          until: repeatUntil,
+        },
+        date,
+      )
+    : null
+  const canSave = title.trim().length > 0 && repeatError === null
   const pinned = pinnedTitles ?? []
   const hints = knownTitles
     ? suggestTitles(knownTitles, title, undefined, pinned)
@@ -66,6 +86,13 @@ export function EntryForm({
     const draft: EntryDraft = { date, title: title.trim() }
     if (time) draft.time = time
     if (note.trim()) draft.note = note.trim()
+    if (showRepeat && repeatError === null) {
+      draft.repeat = {
+        every: Number(repeatEvery),
+        unit: repeatUnit,
+        until: repeatUntil,
+      }
+    }
     onSave(draft)
   }
 
@@ -201,6 +228,76 @@ export function EntryForm({
               rows={3}
             />
           </div>
+
+          {!entry ? (
+            <div className="field repeat-field">
+              <label className="repeat-toggle">
+                <input
+                  type="checkbox"
+                  checked={repeatOn}
+                  onChange={(event) => setRepeatOn(event.target.checked)}
+                />
+                <span>Повторять</span>
+              </label>
+
+              {showRepeat ? (
+                <>
+                  <div className="repeat-row">
+                    <div className="repeat-part">
+                      <label className="field-label" htmlFor={repeatEveryId}>
+                        Каждые
+                      </label>
+                      <input
+                        id={repeatEveryId}
+                        className="input"
+                        type="number"
+                        min={1}
+                        step={1}
+                        inputMode="numeric"
+                        value={repeatEvery}
+                        onChange={(event) => setRepeatEvery(event.target.value)}
+                      />
+                    </div>
+                    <div className="repeat-part">
+                      <label className="field-label" htmlFor={repeatUnitId}>
+                        Единица повтора
+                      </label>
+                      <select
+                        id={repeatUnitId}
+                        className="input"
+                        value={repeatUnit}
+                        onChange={(event) =>
+                          setRepeatUnit(event.target.value as RepeatUnit)
+                        }
+                      >
+                        <option value="days">дней</option>
+                        <option value="weeks">недель</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="field">
+                    <label className="field-label" htmlFor={repeatUntilId}>
+                      Повторять до
+                    </label>
+                    <input
+                      id={repeatUntilId}
+                      className="input"
+                      type="date"
+                      value={repeatUntil}
+                      onChange={(event) => setRepeatUntil(event.target.value)}
+                    />
+                  </div>
+
+                  {repeatError ? (
+                    <p className="field-hint field-hint--error" role="alert">
+                      {repeatError}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+          ) : null}
 
           {confirmingDelete && entry ? (
             <div className="confirm">

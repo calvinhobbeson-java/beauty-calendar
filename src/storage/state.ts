@@ -1,6 +1,7 @@
 import type { CalendarState, Entry } from './store'
 import { isValidISODate } from './store'
 import { findDayColor } from '../ui/tokens'
+import { validateRepeat, type RepeatRule } from '../lib/repeat'
 
 /** То, что вводится в форме: без служебных полей записи. */
 export interface EntryDraft {
@@ -8,6 +9,8 @@ export interface EntryDraft {
   title: string
   time?: string
   note?: string
+  /** Настройка повтора при создании записи (SPEC 3.11). */
+  repeat?: RepeatRule
 }
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -34,6 +37,18 @@ function normalizeDraft(draft: EntryDraft): EntryDraft {
   const normalized: EntryDraft = { date: draft.date, title }
   if (time) normalized.time = time
   if (note) normalized.note = note
+
+  if (draft.repeat) {
+    const repeat = {
+      every: draft.repeat.every,
+      unit: draft.repeat.unit,
+      until: draft.repeat.until.trim(),
+    }
+    const error = validateRepeat(repeat, draft.date)
+    if (error) throw new Error(error)
+    normalized.repeat = repeat
+  }
+
   return normalized
 }
 
