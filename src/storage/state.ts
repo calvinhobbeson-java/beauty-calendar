@@ -1,7 +1,7 @@
 import type { CalendarState, Entry } from './store'
 import { isValidISODate } from './store'
 import { findDayColor } from '../ui/tokens'
-import { validateRepeat, type RepeatRule } from '../lib/repeat'
+import { seriesDates, validateRepeat, type RepeatRule } from '../lib/repeat'
 
 /** То, что вводится в форме: без служебных полей записи. */
 export interface EntryDraft {
@@ -52,7 +52,11 @@ function normalizeDraft(draft: EntryDraft): EntryDraft {
   return normalized
 }
 
-/** Добавляет запись в конец списка. Возвращает новое состояние. */
+/**
+ * Добавляет запись в конец списка. Возвращает новое состояние.
+ * Если задан повтор (SPEC 3.11), создаёт записи на все даты серии
+ * с общим seriesId.
+ */
 export function addEntry(
   state: CalendarState,
   draft: EntryDraft,
@@ -60,19 +64,25 @@ export function addEntry(
 ): CalendarState {
   const clean = normalizeDraft(draft)
   const timestamp = now.toISOString()
+  const dates = clean.repeat ? seriesDates(clean.date, clean.repeat) : [clean.date]
+  const seriesId = clean.repeat ? createId() : undefined
 
-  const entry: Entry = {
-    id: createId(),
-    date: clean.date,
-    title: clean.title,
-    done: false,
-    createdAt: timestamp,
-    updatedAt: timestamp,
-  }
-  if (clean.time) entry.time = clean.time
-  if (clean.note) entry.note = clean.note
+  const added = dates.map((date): Entry => {
+    const entry: Entry = {
+      id: createId(),
+      date,
+      title: clean.title,
+      done: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }
+    if (clean.time) entry.time = clean.time
+    if (clean.note) entry.note = clean.note
+    if (seriesId) entry.seriesId = seriesId
+    return entry
+  })
 
-  return { ...state, entries: [...state.entries, entry] }
+  return { ...state, entries: [...state.entries, ...added] }
 }
 
 /**
