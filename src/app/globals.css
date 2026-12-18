@@ -573,6 +573,40 @@ button.entry-check::after {
   color: var(--text-muted);
 }
 
+.restore-status {
+  margin: 0;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Предупреждение о повреждённых сохранённых данных (T6.2). */
+.app-warning {
+  width: calc(100% - 2 * var(--space-5));
+  max-width: 512px;
+  margin: var(--space-4) auto 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+}
+
+/* Скрытый элемент, остающийся доступным для чтения и выбора файла. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .sheet-backdrop {
   position: fixed;
   inset: 0;

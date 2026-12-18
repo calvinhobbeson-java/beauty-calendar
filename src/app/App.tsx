@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { createStore, type Entry } from '../storage/store'
+import { createStore, type CalendarState, type Entry } from '../storage/store'
 import { backupFilename, buildBackup, serializeBackup } from '../storage/backup'
 import { downloadTextFile } from '../storage/download'
 import {
@@ -37,7 +37,11 @@ interface FormState {
 export function App() {
   const [screen, setScreen] = useState<Screen>(DEFAULT_SCREEN)
   const store = useMemo(() => createStore(window.localStorage), [])
-  const [state, setState] = useState(() => store.load().state)
+  const [initialLoad] = useState(() => store.load())
+  const [state, setState] = useState(initialLoad.state)
+  const [loadWarning, setLoadWarning] = useState<string | null>(
+    initialLoad.warning,
+  )
   const [form, setForm] = useState<FormState | null>(null)
   // Удалённые записи ждут «Вернуть»: одна запись или вся серия целиком.
   const [deleted, setDeleted] = useState<Entry[] | null>(null)
@@ -102,9 +106,22 @@ export function App() {
     )
   }
 
+  function handleRestore(next: CalendarState) {
+    persist(next)
+    setLoadWarning(null)
+    setDeleted(null)
+    setForm(null)
+    setDayDate(null)
+  }
+
   return (
     <div className="app">
       <main className="app-main">
+        {loadWarning ? (
+          <p className="app-warning" role="alert">
+            {loadWarning}
+          </p>
+        ) : null}
         {screen === 'today' ? (
           <TodayScreen
             date={today}
@@ -113,6 +130,7 @@ export function App() {
             onEdit={(entry) => setForm({ date: entry.date, entry })}
             onToggle={(entry) => persist(toggleDone(state, entry.id))}
             onBackup={handleBackup}
+            onRestore={handleRestore}
           />
         ) : (
           <MonthScreen
