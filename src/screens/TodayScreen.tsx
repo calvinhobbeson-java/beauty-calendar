@@ -3,6 +3,7 @@ import type { CalendarState, Entry } from '../storage/store'
 import { formatDayTitle } from '../lib/date'
 import { entriesForDay, sortByTime } from './dayEntries'
 import { EntryList } from './EntryList'
+import { InstallGuide } from './InstallGuide'
 import { RestoreBackup } from './RestoreBackup'
 
 interface TodayScreenProps {
@@ -60,6 +61,8 @@ export function TodayScreen({
           +
         </button>
       ) : null}
+
+      <InstallGuide />
 
       {onBackup || onRestore ? (
         <section className="backup" aria-labelledby={backupTitleId}>
